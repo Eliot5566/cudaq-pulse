@@ -1014,7 +1014,7 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
 - **`python -m cudaq_pulse -m` reports a package without `__main__` and a
   relative module name in one line.** Both printed a traceback after the
   quantum system line. They now stop before it, with exit status 2:
-  `python -m cudaq_pulse: error: 'json' is a package and cannot be directly
+  `python -m cudaq_pulse: error: 'email' is a package and cannot be directly
   executed` and `python -m cudaq_pulse: error: relative module names are not
   supported: .tool` (#484).
 

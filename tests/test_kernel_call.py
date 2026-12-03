@@ -1108,8 +1108,8 @@ def test_the_launcher_reports_a_missing_script_or_module_without_a_traceback(tmp
     ("module", "message"),
     [
         (
-            "json",
-            "python -m cudaq_pulse: error: 'json' is a package and cannot be directly executed",
+            "bare_pkg",
+            "python -m cudaq_pulse: error: 'bare_pkg' is a package and cannot be directly executed",
         ),
         (".tool", "python -m cudaq_pulse: error: relative module names are not supported: .tool"),
     ],
@@ -1118,6 +1118,10 @@ def test_the_launcher_reports_a_missing_script_or_module_without_a_traceback(tmp
 def test_the_launcher_reports_a_module_it_cannot_run_without_a_traceback(
     tmp_path: Path, module: str, message: str
 ):
+    # A package of the test's own: which standard library packages have a
+    # __main__ module changes between Python versions (json has one from 3.14).
+    (tmp_path / "bare_pkg").mkdir()
+    (tmp_path / "bare_pkg" / "__init__.py").write_text("")
     run = _launch_module(tmp_path, "--quantum-system", "transmon_surface17", "-m", module)
     assert run.returncode == 2
     assert "Traceback" not in run.stderr
