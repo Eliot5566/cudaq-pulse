@@ -1011,12 +1011,6 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
 
 ### Fixed
 
-- **`SimulationResult.level_populations` and `level_population` take a
-  NumPy integer for the qudit and the level.** A value from `np.arange` or
-  `np.argmax` was refused as a qudit or level the result does not have,
-  while the rest of the library takes a NumPy integer where it takes an int.
-  A bool and a float are still refused, with the same messages (#482).
-
 - **`max_concurrent_drives` and `max_concurrent_readouts` tell apart the
   rounds of a branch in a loop inside a loop.** The bound the check takes
   first treated the arms of a measured `if` in an inner rolled loop as the
@@ -1473,6 +1467,12 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
   set. Still refused: an `if` on such a value where an answer of a
   classical call and a measurement result both take part. Programs
   without such an expression compile as before.
+- **`SimulationResult.level_populations` and `level_population` take a
+  NumPy integer for the qudit and the level.** A value from `np.arange` or
+  `np.argmax` was refused as a qudit or level the result does not have,
+  while the rest of the library takes a NumPy integer where it takes an int.
+  A bool and a float are still refused, with the same messages (#482).
+
 - **A loop of calls on two controllers stays one loop when each controller
   repeats with a period of its own.** With `Link(per_controller=True)`, each
   controller's calls keep their own order on its instance of the link, but
@@ -2715,6 +2715,14 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
   same rules as Python's on either side of a time, and a NumPy array times
   a unit is a `TypeError` that says to multiply its elements, rather than
   an array that lost its unit.
+- **`QuantumSystem.as_dict()` writes a calibration that is not shipped.**
+  It told a shipped calibration by loading one of the same name, and that
+  load raised `NotFoundError` ("no calibration 'lab'") for a calibration
+  read from a file, held inline in a system file or made with
+  `Calibration(data, name=...)`, so no such system could be saved, and a
+  system file with its calibration inline could not be loaded and saved
+  again. A shipped calibration is now written by its name and any other by
+  its data, with no file read.
 - **`calibration.sparse_phase` no longer fails on counts whose phase error
   is zero.** It raised `ValueError: math domain error` for counts such as
   20, 50 and 50 ones of 50 shots (7 of the 132,651 count triples of 50
