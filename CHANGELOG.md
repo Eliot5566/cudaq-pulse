@@ -1011,6 +1011,13 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
 
 ### Fixed
 
+- **`python -m cudaq_pulse -m` reports a package without `__main__` and a
+  relative module name in one line.** Both printed a traceback after the
+  quantum system line. They now stop before it, with exit status 2:
+  `python -m cudaq_pulse: error: 'json' is a package and cannot be directly
+  executed` and `python -m cudaq_pulse: error: relative module names are not
+  supported: .tool` (#484).
+
 - **The controller cost model takes a slice's length as Python does.** A
   loop over `d[:-1]` in a classical function counted 0 passes, and one over
   `d[-2:]` or `d[::2]` of 8 bits counted 8, so `Processor.usage`,
