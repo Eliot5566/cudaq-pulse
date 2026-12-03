@@ -1011,6 +1011,13 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
 
 ### Fixed
 
+- **A backend whose `formats` is a string, or holds something that is not a
+  string, is reported as such.** A single format given as a plain string was
+  read letter by letter, so the backend was refused as reading
+  `c, u, d, a, q, ...` for a missing comma; `formats = 1` raised a bare
+  `TypeError`. Both, and a non-string item, now raise
+  `IncompatibleBackendError` naming the backend and the value (#486).
+
 - **The controller cost model takes a slice's length as Python does.** A
   loop over `d[:-1]` in a classical function counted 0 passes, and one over
   `d[-2:]` or `d[::2]` of 8 bits counted 8, so `Processor.usage`,
