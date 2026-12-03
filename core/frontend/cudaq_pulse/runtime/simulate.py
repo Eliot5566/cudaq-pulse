@@ -238,14 +238,17 @@ class SimulationResult:
         """The probability that *qudit* is in *level*, as in
         ``level_populations(qudit)[level]``."""
         populations = self.level_populations(qudit)
-        index = _as_index(level)
-        if index is None or not 0 <= index < len(populations):
-            which = f"qudit {self.qudits[self._mode(qudit)]}"
-            raise InvalidValueError(
-                f"{which} has levels 0 to {len(populations) - 1} in this result "
-                f"({len(populations)} levels); got level {level!r}"
-            )
-        return populations[index]
+        if level.__class__ is not int or not 0 <= level < len(populations):
+            # Off the path of an int in range: a NumPy integer is a level too.
+            index = _as_index(level)
+            if index is None or not 0 <= index < len(populations):
+                which = f"qudit {self.qudits[self._mode(qudit)]}"
+                raise InvalidValueError(
+                    f"{which} has levels 0 to {len(populations) - 1} in this result "
+                    f"({len(populations)} levels); got level {level!r}"
+                )
+            level = index
+        return populations[level]
 
     def _mode(self, qudit: int | Qudit | None) -> int:
         """The position in ``qudits`` of *qudit*, a quantum system index or handle."""
@@ -256,13 +259,15 @@ class SimulationResult:
             raise InvalidValueError(
                 f"the result models qudits {list(qudits)}; pass qudit=, one of them"
             )
-        index = _as_index(qudit)
-        if index is None:
-            index = getattr(qudit, "index", None)  # a qudit handle
+        index = qudit if isinstance(qudit, int) else getattr(qudit, "index", None)
         if index.__class__ is not int or index not in qudits:
-            raise InvalidValueError(
-                f"qudit {qudit!r} is not in the result; it models qudits {list(qudits)}"
-            )
+            # Off the path of an int or a handle in the result: a NumPy integer
+            # names a qudit too.
+            index = _as_index(qudit)
+            if index is None or index not in qudits:
+                raise InvalidValueError(
+                    f"qudit {qudit!r} is not in the result; it models qudits {list(qudits)}"
+                )
         return qudits.index(index)
 
 
