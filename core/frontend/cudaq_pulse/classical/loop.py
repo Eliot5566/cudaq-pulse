@@ -36,11 +36,12 @@ from __future__ import annotations
 
 import json
 import math
+import numbers
 from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, Any
 
-from .._errors import InvalidValueError, NotFoundError
+from .._errors import InvalidTypeError, InvalidValueError, NotFoundError
 from . import ClassicalFunction
 
 if TYPE_CHECKING:
@@ -126,6 +127,19 @@ class ParameterStore:
         *bounds* the value is clamped to them. On hardware it is a read of a
         controller register named like the function, ``read_<name>``."""
         self[name]  # it must exist
+        if bounds is not None:
+            if (
+                not isinstance(bounds, (tuple, list))
+                or len(bounds) != 2
+                or not all(isinstance(bound, numbers.Real) for bound in bounds)
+            ):
+                raise InvalidTypeError(
+                    f"read_{name}: bounds is a pair (low, high) of numbers, got {bounds!r}"
+                )
+            if not bounds[0] <= bounds[1]:  # also refuses a NaN
+                raise InvalidValueError(
+                    f"read_{name}: bounds must be (low, high) with low <= high, got {bounds!r}"
+                )
 
         def read() -> float:
             value = self[name]

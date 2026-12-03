@@ -1011,6 +1011,14 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
 
 ### Fixed
 
+- **`ParameterStore.reader` checks its `bounds` when the reader is made.**
+  Bounds that were not a pair of numbers failed only when the program asked
+  for the value, and bounds in the wrong order answered with a value outside
+  any interval. They now raise `InvalidTypeError` (`read_wait: bounds is a
+  pair (low, high) of numbers, got (50.0,)`) or `InvalidValueError` (`read_wait:
+  bounds must be (low, high) with low <= high, got (100.0, 0.0)`), as the
+  reader's other options are checked (#478).
+
 - **The controller cost model takes a slice's length as Python does.** A
   loop over `d[:-1]` in a classical function counted 0 passes, and one over
   `d[-2:]` or `d[::2]` of 8 bits counted 8, so `Processor.usage`,
