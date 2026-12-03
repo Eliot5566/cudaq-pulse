@@ -1011,6 +1011,12 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
 
 ### Fixed
 
+- **`SimulationResult.level_populations` and `level_population` take a
+  NumPy integer for the qudit and the level.** A value from `np.arange` or
+  `np.argmax` was refused as a qudit or level the result does not have,
+  while the rest of the library takes a NumPy integer where it takes an int.
+  A bool and a float are still refused, with the same messages (#482).
+
 - **A loop kept rolled leaves a second holder of a result the value it had
   before the loop.** After `m0 = readout(...)` and `a = m0`, a loop whose
   body tests `a` and ends with `m0 = readout(...)` tested, from its second
