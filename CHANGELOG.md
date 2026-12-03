@@ -1011,13 +1011,6 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
 
 ### Fixed
 
-- **`python -m cudaq_pulse -m` reports a package without `__main__` and a
-  relative module name in one line.** Both printed a traceback after the
-  quantum system line. They now stop before it, with exit status 2:
-  `python -m cudaq_pulse: error: 'email' is a package and cannot be directly
-  executed` and `python -m cudaq_pulse: error: relative module names are not
-  supported: .tool` (#484).
-
 - **`max_concurrent_drives` and `max_concurrent_readouts` tell apart the
   rounds of a branch in a loop inside a loop.** The bound the check takes
   first treated the arms of a measured `if` in an inner rolled loop as the
@@ -1765,6 +1758,13 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
   contents, with no error. The cache now keeps a copy of such an argument's
   contents, or of the attributes the kernel reads off it, and compares it on
   every call, as it does for the globals a kernel reads.
+- **`python -m cudaq_pulse -m` reports a package without `__main__` and a
+  relative module name in one line.** Both printed a traceback after the
+  quantum system line. They now stop before it, with exit status 2:
+  `python -m cudaq_pulse: error: 'email' is a package and cannot be directly
+  executed` and `python -m cudaq_pulse: error: relative module names are not
+  supported: .tool` (#484).
+
 - **`register_quantum_system` checks its name and its factory.** A name
   that is not a `str` failed with a built-in `TypeError` (`argument of type
   'int' is not iterable`), and a factory that is not callable was
@@ -2716,6 +2716,14 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
   same rules as Python's on either side of a time, and a NumPy array times
   a unit is a `TypeError` that says to multiply its elements, rather than
   an array that lost its unit.
+- **`QuantumSystem.as_dict()` writes a calibration that is not shipped.**
+  It told a shipped calibration by loading one of the same name, and that
+  load raised `NotFoundError` ("no calibration 'lab'") for a calibration
+  read from a file, held inline in a system file or made with
+  `Calibration(data, name=...)`, so no such system could be saved, and a
+  system file with its calibration inline could not be loaded and saved
+  again. A shipped calibration is now written by its name and any other by
+  its data, with no file read.
 - **`calibration.sparse_phase` no longer fails on counts whose phase error
   is zero.** It raised `ValueError: math domain error` for counts such as
   20, 50 and 50 ones of 50 shots (7 of the 132,651 count triples of 50
