@@ -2493,6 +2493,13 @@ release's `## [X.Y.Z] - Unreleased`, in the pull request that makes it.
 
 ### Fixed
 
+- **`play`, `delay`, `barrier`, `acquire` and `measure` in a kernel name the
+  kernel operation to use.** These names from other pulse-programming tools
+  got a "did you mean" for the closest name in scope, often the kernel
+  itself. The fix now names `drive(line, waveform)`, `wait(line, duration)`,
+  `sync(line, ...)` or `readout(line, waveform)`; the code stays
+  `unknown_name` (#777).
+
 - **Rounding a time no longer silently drops its unit.** `round(t)`,
   `math.floor(t)` and `math.ceil(t)` raise `UnitError` with guidance to use
   `pulse.round_duration` or explicitly convert to nanoseconds with `float(t)`.
